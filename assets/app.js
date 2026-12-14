@@ -16,7 +16,7 @@
   const cvs = $('#wall'), ctx = cvs.getContext('2d');
   const pages = $$('.page');
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const palettes = pages.map(p => (p.dataset.pal || '#ff2e88,#ff7a1a,#7b2cff,#ffd23f').split(',').map(hex));
+  const palettes = pages.map(p => (p.dataset.pal || '#efe7da,#e3e6d8,#ece2d0,#f3eee5').split(',').map(hex));
   let cur = palettes[0].map(c => c.slice());
   let target = palettes[0];
   const blobs = [
@@ -30,21 +30,19 @@
   size(); addEventListener('resize', size);
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; }, { passive: true });
   function paint(t) {
-    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) cur[i][k] += (target[i][k] - cur[i][k]) * .035;
-    ctx.fillStyle = '#08070b'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) cur[i][k] += (target[i][k] - cur[i][k]) * .06;
+    ctx.fillStyle = `rgb(${cur[0][0]|0},${cur[0][1]|0},${cur[0][2]|0})`; ctx.fillRect(0, 0, W, H);
     blobs.forEach((b, i) => {
       const tt = reduce ? 0 : t;
       const x = (b.x + Math.sin(tt * b.sx + b.p) * .18 + (mx - .5) * .06 * (i % 2 ? 1 : -1)) * W;
       const y = (b.y + Math.cos(tt * b.sy + b.p) * .16 + (my - .5) * .06) * H;
       const r = b.r * Math.max(W, H);
-      const [R, G, B] = cur[i];
+      const [R, G, B] = cur[(i % 3) + 1];
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${R|0},${G|0},${B|0},.62)`);
+      g.addColorStop(0, `rgba(${R|0},${G|0},${B|0},.9)`);
       g.addColorStop(1, `rgba(${R|0},${G|0},${B|0},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     });
-    ctx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(paint);
   }
   requestAnimationFrame(paint);
@@ -78,7 +76,7 @@
     // which page owns the middle of the screen
     let best = 0;
     pages.forEach((p, i) => { const r = p.getBoundingClientRect(); if (r.top <= innerHeight * .45) best = i; });
-    if (best !== active) { active = best; target = palettes[best]; setDock(p2id(pages[best])); }
+    if (best !== active) { active = best; target = palettes[best]; setDock(p2id(pages[best])); document.querySelector('meta[name=theme-color]').content = pages[best].classList.contains('dark') ? '#1e2a22' : '#f2ede4'; }
     dock && dock.classList.toggle('hide', false);
   }
   const p2id = p => p.dataset.nav || p.id;
@@ -157,16 +155,10 @@
         const r = c.getBoundingClientRect();
         const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
         const f = clamp(1 - d / 260, 0, 1);
-        c.style.fontVariationSettings = `"wdth" ${80 + f * 40}`;
-        c.style.transform = `translateY(${-f * 10}px)`;
+        c.style.transform = `translateY(${-f * 8}px)`;
       });
     }, { passive: true });
   }
-  // occasional sparkle letter
-  if (chs.length && !reduce) setInterval(() => {
-    const c = chs[Math.random() * chs.length | 0];
-    c.classList.add('hot'); setTimeout(() => c.classList.remove('hot'), 900);
-  }, 1400);
 
   /* ---------------- role swap ---------------- */
   const swap = $('.role .swap');
